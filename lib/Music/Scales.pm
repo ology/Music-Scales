@@ -7,10 +7,11 @@ use Text::Abbrev;
 
 BEGIN {
     use Exporter ();
-    use vars qw($VERSION @ISA @EXPORT);
-    $VERSION = '0.13';
-    @ISA     = qw(Exporter);
-    @EXPORT  = qw(get_scale_notes get_scale_nums get_scale_offsets is_scale get_scale_PDL get_scale_MIDI %modes %original_modes %abbrevs @scales);
+    use vars qw($VERSION @ISA @EXPORT @EXPORT_OK);
+    $VERSION   = '0.13';
+    @ISA       = qw(Exporter);
+    @EXPORT    = ();
+    @EXPORT_OK = qw(get_scale_notes get_scale_nums get_scale_offsets is_scale get_scale_PDL get_scale_MIDI %modes %original_modes %abbrevs @scales);
 }
 
 =head1 SYNOPSIS
@@ -116,6 +117,10 @@ Other abbreviations are shown in brackets.
  28 hirajoshi 
  29 egyptian 
  30 pentatonic minor (pmin, pminor, pentatonicminor)
+
+=head1 EXPORTS
+
+Nothing is exported by default as of version C<0.14>.
 
 =head1 EXAMPLE
 

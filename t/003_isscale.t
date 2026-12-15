@@ -3,7 +3,7 @@
 # t/003_isscale.t - check mode names are ok
 
 use Test::Simple tests => 12;
-use Music::Scales;
+use Music::Scales qw(is_scale);
 
 ok(!is_scale('x'), 'x');
 ok(is_scale('major'), 'major');
