@@ -150,11 +150,9 @@ Improve enharmonic equivalents.
 
 Microtones
 
-Generate ragas,gamelan etc.  - maybe needs an 'ethnic' subset of modules
+Generate ragas,gamelan etc. - maybe needs an 'ethnic' subset of modules
 
 =head1 BUGS
-
-A few enharmonic problems still...
 
 Notes needing three or more accidentals are respelled using a neighbouring letter.
 
