@@ -8,7 +8,7 @@ use Text::Abbrev;
 BEGIN {
     use Exporter ();
     use vars qw($VERSION @ISA @EXPORT @EXPORT_OK);
-    $VERSION   = '0.13';
+    $VERSION   = '0.14';
     @ISA       = qw(Exporter);
     @EXPORT    = ();
     @EXPORT_OK = qw(
