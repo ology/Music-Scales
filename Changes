@@ -1,6 +1,8 @@
 Revision history for Perl module Music::Scales
 
 {{$NEXT}}
+
+0.15 2026-12-15 13:43:59
 	- Remove mystery whitespace (like EOL extra spaces).
 	- Add spaces to lists of items, etc.
 	- Add double-accidental support.
