@@ -6,6 +6,7 @@ Revision history for Perl module Music::Scales
 	- Add double-accidental support.
 	- Modernized exporting.
 	- Vastly improved testing.
+	- Fix 6-note scales.
 
 0.14 2026-12-14 20:23:36
 	- Do not export anything by default anymore.
