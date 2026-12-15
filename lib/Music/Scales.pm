@@ -221,8 +221,10 @@ our @scales = (
     [0,3,5,7,10],                 # Pentatonic Minor (30)
 );
 
-# Semitones above A for each natural note letter
 my %NOTE_BASE = (A => 0, B => 2, C => 3, D => 5, E => 7, F => 8, G => 10);
+my @LETTERS   = ('A' .. 'G');
+my %LETTER_INDEX = map { $LETTERS[$_] => $_ } 0 .. $#LETTERS;
+my %DEFAULT_ACCIDENTAL = (10 => 'b', 14 => '#');
 
 sub get_scale_nums {
     my ($mode, $descending) = @_;
@@ -253,14 +255,11 @@ sub _get_mode {
     return ($mode && ($mode <= @scales)) ? $mode : 1;
 }
 
-# Convert a note name (A, C#, Bb, F##, Dbb, Fx ...) to a number 0..11,
-# where A = 0. Plain numbers are passed through unchanged.
 sub _note_to_num {
     my $note = shift;
     return 0 unless defined $note;
     return $note if $note =~ /^[0-9]+$/;
 
-    # after uc(): 'B' after the letter is a flat, 'X' is a double sharp
     my ($letter, $acc) = uc($note) =~ /^([A-G])((?:#|B|X)*)$/
         or return 0;
 
@@ -290,7 +289,7 @@ sub get_scale_notes {
     my @nums  = (2, 1, 2, 2, 1, 2, 2);
 
     $keynote =~ s/^[a-z]/\u$&/;
-    $keynote =~ s/x/##/gi;                    # Fx -> F##
+    $keynote =~ s/x/##/gi;
     $keypref = '' unless defined $keypref;
     my $keynum = _note_to_num(uc $keynote);
     $mode = _get_mode($mode);
@@ -309,6 +308,11 @@ sub get_scale_notes {
     if (@scale > 7) {    # we're not bothered by niceties, so just convert
         @mscale = map { $num2note{$_} } @scale;
     }
+    elsif (@scale == 6) {
+        my $key = $keynote =~ /^[0-9]+$/ ? $num2note{$keynote} : $keynote;
+        my @spelled = _spell_six_note_scale($key, $mode, $keypref, @scale);
+        @mscale = @spelled == 5 ? ($key, @spelled) : map { $num2note{$_} } @scale;
+    }
     else {
         $keynote = $num2note{$keynote} if $keynote =~ /^[0-9]+$/;
         my $letter_index = ord(substr($keynote, 0, 1)) - ord('A');
@@ -320,8 +324,6 @@ sub get_scale_notes {
         shift(@dists);
         my $cu = shift(@nums);
 
-        # each flat in the keynote lengthens the step to the next letter,
-        # each sharp shortens it
         my $acc = substr($keynote, 1);
         $cu += ($acc =~ tr/b//) - ($acc =~ tr/#//);
 
@@ -357,6 +359,50 @@ sub get_scale_notes {
         unshift @mscale, pop(@mscale);
     }
     return @mscale;
+}
+
+sub _spell_six_note_scale {
+    my ($keynote, $mode, $keypref, @scale) = @_;
+    my $start = $LETTER_INDEX{ substr($keynote, 0, 1) };
+    my $pref  = $keypref
+        || ($keynote =~ /b/ ? 'b' : $keynote =~ /#/ ? '#' : ($DEFAULT_ACCIDENTAL{$mode} // ''));
+
+    my @layers = ({ 0 => { cost => 0 } });
+    for my $i (1 .. $#scale) {
+        my %layer;
+        for my $step (0 .. 7) {
+            my $letter = $LETTERS[ ($start + $step) % 7 ];
+            my $acc    = (($scale[$i] - $NOTE_BASE{$letter} + 6) % 12) - 6;
+            next if abs($acc) > 2;
+
+            my $own = 10 * abs($acc);
+            $own += 3 * abs($acc) if $pref eq 'b' && $acc > 0;
+            $own += 3 * abs($acc) if $pref eq '#' && $acc < 0;
+
+            for my $prev (sort { $a <=> $b } keys %{ $layers[-1] }) {
+                next if $prev > $step;
+                my $cost = $layers[-1]{$prev}{cost} + $own + ($prev == $step ? 2 : 0);
+                next if exists $layer{$step} && $layer{$step}{cost} <= $cost;
+                $layer{$step} = { cost => $cost, from => $prev, acc => $acc };
+            }
+        }
+        push @layers, \%layer;
+    }
+
+    my ($step) = sort {
+        $layers[-1]{$a}{cost} <=> $layers[-1]{$b}{cost} || $a <=> $b
+    } keys %{ $layers[-1] };
+    return unless defined $step;
+
+    my @spelled;
+    for my $i (reverse 1 .. $#layers) {
+        my $entry  = $layers[$i]{$step};
+        my $letter = $LETTERS[ ($start + $step) % 7 ];
+        my $acc    = $entry->{acc};
+        unshift @spelled, $letter . ($acc > 0 ? '#' x $acc : 'b' x -$acc);
+        $step = $entry->{from};
+    }
+    return @spelled;
 }
 
 sub is_scale {
