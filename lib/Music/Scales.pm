@@ -11,7 +11,15 @@ BEGIN {
     $VERSION   = '0.13';
     @ISA       = qw(Exporter);
     @EXPORT    = ();
-    @EXPORT_OK = qw(get_scale_notes get_scale_nums get_scale_offsets is_scale get_scale_PDL get_scale_MIDI %modes %original_modes %abbrevs @scales);
+    @EXPORT_OK = qw(
+        get_scale_MIDI
+        get_scale_notes
+        get_scale_nums
+        get_scale_offsets
+        get_scale_PDL
+        is_scale
+        %modes %original_modes %abbrevs @scales
+    );
 }
 
 =head1 SYNOPSIS
