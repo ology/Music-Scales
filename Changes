@@ -1,6 +1,8 @@
 Revision history for Perl module Music::Scales
 
 {{$NEXT}}
+
+0.14 2026-12-14 20:23:36
 	- Do not export anything by default anymore.
 	- Fixed ancient bug: https://rt.cpan.org/Public/Bug/Display.html?id=5170
 
